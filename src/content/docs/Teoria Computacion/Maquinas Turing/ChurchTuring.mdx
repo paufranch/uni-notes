@@ -1,0 +1,105 @@
+---
+title: Tesis de Church-Turing
+description: Introduccion a la tesis de Church-Turing y otros conceptos de MTs
+---
+
+Se conoce como **computacion** al concepto que describe que tipos de funciones
+$f: \mathbb{N}^k \to \mathbb{N}$ pueden ser computadas con un **algoritmo**, es decir,
+el proceso segun el cual el valor de $f(\overrightarrow{x})$ puede ser determinado
+a partir de $\overrightarrow{x}$ con una secuencia finita de operaciones.
+
+Existen diferentes modelos abstractos que definen como computar, desde Maquinas de Turing,
+Lambda Calculo, Maquinas de Registros, etc. Sin embargo, todos estos sistemas dan exactamente
+la misma clase de funciones $f: \mathbb{N}^k \to \mathbb{N}$ computables. Entonces, la **tesis
+de Church-Turing** dice que la nocion de algoritmo la captura cualquiera de estos sistemas.
+
+#### Funciones computables
+
+Una funcion $f: \mathbb{N}^k \to \mathbb{N}$ es computable independientemente de la codificacion,
+por ejemplo, una funcion computable podria ser sobre el alfabeto $\Sigma = \{0,1,\#\}$ (binario),
+o sobre el alfabeto $\Sigma = \{1\}$ (solo con el numero 1), ya que siempre existira una Maquina de Turing
+capaz de convertir entre cualquier codificacion razonable.
+
+:::note
+Ejercicio 25.1 Argumentar que los siguientes modelos computacionales son equivalentes, es decir,
+computan las mismas clases de funciones:
+- Maquina de Turing con 1 cinta infinita solo hacia la derecha.
+- Maquina de Turing con 1 cinta infinita en ambos lados.
+- Maquina de Turing con $k$ cintas.
+- Maquina de Turing pero la cinta es una cola.
+- Maquina de Turing pero en lugar de una cinta hay 2 pilas.
+- Maquina de Turing pero en lugar de una cinta hay $k$ pilas.
+:::
+
+- $\text{1 cinta (derecha)} \preceq \text{ 1 cinta (ambos lados)}$: Una maquina con una cinta infinita
+hacia ambos lados puede sencillamente prohibir al cabezal cruzar hacia la izquierda del simbolo de inicio,
+de modo que simula exactamente a la maquina de turing con una cinta infinita hacia la derecha.
+
+- $\text{1 cinta (ambos lados)} \preceq \text{ k cintas}$: Una maquina de $k$ cintas puede ser una maquina
+de una sola cinta infinita en ambos lados o dos cintas infinitas a la derecha, una para cada mitad de la infinita
+hacia los dos lados.
+
+- $\text{k cintas} \preceq \text{ 1 cinta (derecha)}$: Con $k$ cintas tenemos una maquina que, en una configuracion
+cualquiera, tiene $k$ cabezales apuntando a diferentes simbolos en $k$ palabras. Para construir una maquina con una
+sola cinta infinita hacia la derecha sencillamente tenemos que hacer que esta maquina escriba para cada estado en la
+cinta todas las palabras de las $k$ cintas separandolas con un delimitador. Luego, las celdas a las que apuntaba cada
+cabezal de la maquina original se marcan en la maquina unicinta con un simbolo especial para cada simbolo del alfabeto
+original.
+
+- $\text{1 cinta (derecha)} \preceq \text{ 2 pilas}$: Una pila guarda todo el contenido de la cinta
+a la izquierda del cabezal, la otra pila guarda todo el contenido de la cinta a la derecha del cabezal incluyendo el
+cabezal actual. La cima de la pila de la izquierda es el elemento immediatamente a la izquierda del cabezal, la cima
+de la pila de la derecha es el elemento en el cabezal. Podemos modificar la cima de la pila de la derecha y luego, para
+moverse a la izquierda hacemos pop de la pila izquierda y push del elemento en la pila derecha, y para movernos a la
+derecha hacemos pop de la pila derecha y push en la pila izquierda.
+
+- $\text{2 pilas} \preceq \text{ k pilas}$: De las $k$ pilas ignoramos las $k - 2$ pilas sobrantes y tenemos una simulacion
+de las 2 pilas.
+
+- $\text{k pilas} \preceq \text{ k cintas}$: Cada cinta puede simular facilmente una pila.
+
+- $\text{1 cinta (derecha)} \equiv \text{cola}$: La cinta puede simular una cola facilmente manejando los extremos
+de dicha cinta para encolar y desencolar. La cola puede simular la cinta con una rotacion (desencolar un simbolo y volverlo
+a encolar al final) para acceder a cualquier posicion.
+
+#### Maquina de Turing Universal
+
+Una Maquina de Turing cualquiera **resuelve un unico problema**. La Maquina de Turing Universal $(U)$, es una maquina
+capaz de **simular el comportamiento** de cualquier otra maquina de Turing.
+
+La Maquina $U$ recibe como entrada en la cinta dos cosas: la **descripcion codificada** de una maquina $M$ (el codigo se denota
+$\langle M \rangle$) y **una entrada** $\omega$.
+
+$U$ lee **las reglas de $M$ de su codigo** desde la cinta, **lleva el registro del estado actual** de $M$ y **ejecuta sus instrucciones**
+paso a paso sobre $\omega$. Sus pasos son, entonces, leer instruccion, actualizar dato, actualizar estado (Fetch-Decode-Execute),
+en un bucle infinito hasta que **devuelve exactamente lo que devolveria la maquina $M$**: si $M$ se detiene y devuelve un resultado,
+$U$ devuelve el mismo resultado, si $M$ nunca se detiene, entonces $U$ tambien.
+
+La Maquina de Turing Universal es exactamente la arquitectura teorica del computador moderno, en el que se introduce un nuevo
+programa cualquiera en la misma maquina en lugar de crear una maquina distinta para cada programa.
+
+#### Codificacion de Godel
+
+Para que la Maquina Universal funcione, primero debemos **obtener la codificacion** $\langle M \rangle$ de la maquina $M$ para
+introducirlo en la cinta, ya sea con una **cadena de simbolos** o con un **numero natural unico**. Este proceso se llama
+**codificacion de Godel** porque se inspira en la tecnica que uso Kurt Godel para convertir formulas matematicas en numeros.
+
+Una forma sencilla de codificar una Maquina de Turing:
+
+1. **Normalizar la maquina**. Renombramos los estados $q_1,...,q_n$ de forma que $q_1$ sea el estado inicial,
+$q_2$ el estado de aceptacion y $q_3$ el estado de rechazo. Renombramos los simbolos de la cinta $s_1,...,s_m$
+con $s_1$ el espacio blanco y $s_2$ el simbolo de inicio. Renombramos las direcciones de la cinta: $D_1 = \text{Left}$,
+$D_2 = \text{Right}$ y $D_3 = \text{S}$
+
+2. **Escribir las transiciones como un string 0/1**. Escribir cualquier transicion $\delta(q_i,s_j) = (q_k,s_l,D_r)$ como
+
+$$0^i10^j10^k10^l10^r$$
+
+Cada campo de la transicion es un numero positivo de 0s seguidos, asi que un unico 1 separa cada campo.
+
+3. **Combinar las transiciones**. Hacemos una lista de las transiciones $C_1,...,C_t$ en cualquier
+orden y las separamos con doble 1s (11):
+
+$$\langle M \rangle = C_1 11 C_2 11 ... 11 C_t$$
+
+Añadiendo un 1 delante de la codificacion obtenemos un numero binario, ese numero es el **Numero de Godel** de $M$.

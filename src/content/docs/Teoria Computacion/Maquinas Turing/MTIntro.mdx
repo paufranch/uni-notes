@@ -1,0 +1,55 @@
+---
+title: Maquinas de Turing
+description: Introduccion a las Maquinas de Turing
+---
+
+Una **Maquina de Turing**, al igual que un Automata Determinista Finito o un Pushdown-Automata
+(Automata con Pila), es un **modelo matematico abstracto** que busca definir formalmente
+que significa calcular / ejecutar un algoritmo.
+
+A pesar de ser un diseño simple, la Maquina de Turing conceptual es capaz de simular
+la misma logica que cualquier ordenador moderno.
+
+#### Como funciona:
+
+Imita a un humano haciendo calculos en papel con unas reglas estrictas con cuatro elementos:
+- **Una cinta infinita** que esta dividida en celdas, y cada celda contiene un simbolo
+de un alfabeto definido ($\Sigma^*$). Esta cinta funciona como memoria que, en este
+modelo conceptual, se supone infinita por ambos lados o por uno solo.
+- **Un cabezal de lectura/escritura** que se situa sobre la celda actual a leer/escribir.
+Cuando termina de hacer la operacion (o no hacer nada) se puede mover a la derecha o izquierda.
+- **Un registro de estados** que guarda el estado actual de la maquina dentro de un conjunto
+de estados finito. Se define un estado inicial, y dos estados de parada, uno que acepta y otro que rechaza.
+- **Una tabla de transciones** es como se define el programa y le dice a la maquina que hacer
+segun su estado actual y el simbolo que lee: define que simbolo escribir, hacia donde moverse y
+a que estado pasar.
+
+La maquina entonces actua de forma automatica siguiendo las reglas definidas hasta que
+alcanza un **estado de parada** y entrega un resultado en la cinta, o bien se queda en
+un bucle infinito.
+
+Formalmente, una **Maquina de Turing determinista con 1 cinta** es una tupla
+$M = (Q,\Sigma,\Gamma,\delta,q_0,q_\text{accept},q_\text{reject})$ donde:
+- $Q$ es un conjunto finito de estados
+- $q_0, q_\text{accept}, q_\text{reject} \in Q$ donde $q_\text{accept} \ne q_\text{reject}$ son los estados
+inicial, de aceptacion y de rechazo.
+- $\Sigma$ es un alfabeto subconjunto de $\Gamma$ donde el primero es el alfabeto de entrada
+y el segundo el alfabeto de salida o de la cinta.
+- $\delta: Q \times \Gamma \to Q \times \Gamma \times \{L,R,S\}$ es la funcion de transicion.
+
+Luego, una **configuracion en una maquina de Turing** es el triplete $(q,t,l)$ donde:
+- $q \in Q$ es un estado.
+- $t: \mathbb{N} \to \Gamma$ es una funcion representando el contenido de la cinta (por convencion $t[0]$ es el inicio con simbolo $\triangleright$).
+- $l \in \mathbb{N}$ es la posicion del cabezal.
+
+Por otro lado, el **lenguaje aceptado por una maquina de Turing** $M = (Q,\Sigma,\Gamma,\delta,q_0,q_\text{accept},q_\text{reject})$
+es el conjunto $\mathcal{L}(M)$ dentro de todas las palabras $\omega \in \Sigma^*$ tales que existe una secuencia
+de configuraciones $C_1,...,C_k$ tal que:
+- $C_1$ es la configuracion de inicio de $M$ con la entrada $\omega$.
+- Por cada $i \lt k, C_i \vdash_M C_\text{i+1}$, es decir, la maquina puede ir de la configuracion
+$C_i$ a la configuracion $C_\text{i+1}$ en un solo paso.
+- $C_k$ es una configuracion de aceptacion.
+
+import TuringMachineWidget from "../../../../components/turingmachine/turingMachineWidget";
+
+<TuringMachineWidget/>

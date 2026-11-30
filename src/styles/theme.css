@@ -414,3 +414,38 @@ article.card {
     font: 700 0.65rem/1.4 'Manrope Variable', sans-serif;
     letter-spacing: 0.1em;
 }
+
+/* Widget maquina turing */
+.tm-widget .tm-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.tm-widget .tm-field {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--sl-color-text);
+}
+
+.tm-widget .tm-fields input,
+.tm-widget .tm-fields select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sl-color-accent) 12%, var(--sl-color-bg));
+  color: var(--sl-color-text);
+  font: inherit;
+}
+
+.tm-widget .tm-fields input:focus,
+.tm-widget .tm-fields select:focus {
+  border-color: var(--sl-color-accent);
+  outline: 2px solid color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+  outline-offset: 2px;
+}
