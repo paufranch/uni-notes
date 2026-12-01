@@ -1,0 +1,32 @@
+---
+title: Problema 3_10
+description: Problema de programacion dinamica.
+tableOfContents: false
+---
+
+### Distancias en grafos uniciclicos
+
+Sea $G = (V,E,\omega)$ un grafo uniciclico ponderado no dirigido que contiene un solo ciclo.
+Donde $\omega : E \to \mathbb{R}$. Dado un nodo $u \in V$ se trata de proporcionar un algoritmo
+lo mas eficiente posible que encuentre las distancias de $u$ a todos los demas vertices de $G$
+si es posible encontrarlas.
+
+Recorremos la componente conexa (CC) de $u$, ahora tenemos dos posibilidades:
+1. El ciclo unico NO esta en $CC(u)$.
+2. El ciclo unico esta en $CC(u)$ entonces:
+    - $u \in \text{ ciclo}$
+    - $u \notin \text{ ciclo}$
+    - El ciclo es negativo
+
+Para el caso (1), es facil calcular la distancia con los demas vertices de la componente conexa
+ya que el camino es unico, se puede resolver con un BFS.
+
+Para el caso (2), tenemos primero que comprobar que el ciclo unico no es negativo. Al ser un solo ciclo,
+se puede detectar y reconocer el ciclo con un recorrido. Entonces, miramos si el nodo $u$ esta o no en el ciclo.
+
+Si $u$ esta en el ciclo, tiene exactamente dos aristas conectadas a $u$ que estan en el ciclo (entrante/saliente o viceversa).
+Eliminamos una de esas dos aristas y calculamos las distancias, entonces nos quedamos con la arista que nos da la minima distancia.
+
+Si $u$ no esta en el ciclo, entonces eventualmente llegara a un nodo que si lo esta, y este nodo tiene entonces exactamente
+dos aristas que estan en el ciclo, eliminamos cada una de las dos aristas y calculamos las distancias, entonces escogemos la
+arista que nos da la distancia minima.
