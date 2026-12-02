@@ -1,0 +1,103 @@
+---
+title: Problema de reduccion
+description: Problema de reduccion de decibilidad de lenguajes
+tableOfContents: false
+---
+
+#### $K \le_m L$ donde $L = \{p : \text{dom} (\phi_p) \in R\}$
+
+**intuicion:** $L$ es el lenguaje de las codificaciones $p$ tales que el dominio de la funcion que computan ($\phi_p(x)$ la funcion que devuelve
+lo que la maquina $M_p(x)$ deja en la cinta una vez ha parado), es decidible ($R$).
+
+Al igual que cualquier otra reduccion de $K$, el proceder de la demostracion es diseñar una maquina $M_{f(p)}$ que, cuando $p \in K$, entonces
+su dominio es recursivo, pero si $p \notin K$, entonces su dominio no es recursivo.
+
+```text
+Mfp(x) = {
+    t = 0;
+
+    while(true)
+    {
+        if(Mp(p) stops in t steps)
+            return x;
+        if(Mx(x) stops in t steps)
+            return x;
+        
+        t++;
+    }
+}
+```
+
+Analizemos el comportamiento de esta maquina: si $p \in K$, entonces hay algun $t$ para el cual $M_p(p)\downarrow$ en $t$ pasos, de modo que eventualmente,
+devuelve `x`, en ese caso, el dominio es efectivamente cualquier $x$, por lo que $\text{dom}(\phi_{f(p)}) \in R$.
+
+En el caso contrario, si $p \notin K$, entonces la primera condicion no se cumple nunca, pero la segunda si podria cumplirse dependiendo de si
+$x \in K$, ya que si fuera el caso $M_x(x)\downarrow$ en $t$ pasos, entonces, el dominio es efectivamente $\text{dom}(\phi_{f(p)}) = \{x : M_x(x)\} = K \notin R$.
+
+La funcion $f(p)$ representa la codificacion de una maquina sintacticamente correcta y por lo tanto es total y computable para cualquier $p$. Por lo tanto,
+si existiera una maquina $M'$ capaz de decidir si $M_{f(p)} \in L$ para cualquier $p$, entonces tambien podria decidir si $p \in K$, cosa que es imposible,
+por lo que llegamos a una contradiccion, y queda demostrado que $K \le_m L$.
+
+#### $K^\complement \le_m L$ donde $L = \{p : \text{dom} (\phi_p) \in R\}$
+
+**intuicion:** en este caso, debemos ver si existe una funcion total computable $f(p)$ tal que $p \in K^\complement \iff f(p) \in L$.
+
+Debemos diseñar una maquina $M_{f(p)}$ que, cuando $p \in K^\complement$, entonces su dominio sea recursivo, en caso contrario, su dominio no sera
+recursivo.
+
+```text
+Mfp(x) = {
+    t = 0;
+
+    while(true)
+    {
+        if(Mp(p) stops in t steps)
+        {
+            // p no esta en K complementario, devolvemos dominio no recursivo
+            i = 0;
+            while(true)
+            {
+                if(Mx(x) stops in i steps)
+                {
+                    return x;
+                }
+
+                i++;
+            }
+        }
+
+        // p esta en K complementario (quiza), devolveriamos vacio (se queda colgado)
+        // como vacio es recursivo, cuando p esta en K complementario, el dominio es recursivo
+        t++;
+    }
+}
+```
+
+Con este codigo:
+- si $p \in K^\complement$ entonces $f(p) \in L$ y $\text{dom}(\phi_p) = \emptyset \in R$
+- si $p \notin K^\complement$ entonces $f(p) \notin L$ y $\text{dom}(\phi_p) = K \notin R$
+
+De hecho, el codigo anterior podria reducirse y la demostracion seguiria siendo valida:
+
+```text
+Mfp(x) = {
+    // Si p esta en Kc, Mp(p) nunca para y no devuelve nada, el dom es vacio
+    run Mp(p);
+    // Si p no esta en Kc, Mp(p) ha parado y ahora devolvemos K como dominio
+    run Mx(x);
+
+    return x;
+}
+```
+
+La funcion que calcula el numero de godel de esta maquina es una funcion total y computable, y se sigue cumpliendo que
+$p \in K^\complement \iff f(p) \in L$, asi que si $L$ estuviera en $\text{RE}$, entonces $K^\complement$ tambien, por lo que llegamos a una
+contradiccion y sabemos con certeza que $L \notin RE$.
+
+Sabiendo que $K \le_m L$ y $K \notin \text{coRE}$, entonces $L \notin \text{coRE}$.
+
+**Conclusion: $L \notin \text{RE} \cup \text{coRE}$**
+
+#### ¿Cual es el nivel mas pequeño de la jerarquia aritmetica al que se puede demostrar que pertenece $L$?
+
+
