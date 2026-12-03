@@ -73,6 +73,7 @@ Mfp(x) = {
 }
 ```
 
+
 Con este codigo:
 - si $p \in K^\complement$ entonces $f(p) \in L$ y $\text{dom}(\phi_p) = \emptyset \in R$
 - si $p \notin K^\complement$ entonces $f(p) \notin L$ y $\text{dom}(\phi_p) = K \notin R$
@@ -100,4 +101,41 @@ Sabiendo que $K \le_m L$ y $K \notin \text{coRE}$, entonces $L \notin \text{coRE
 
 #### ¿Cual es el nivel mas pequeño de la jerarquia aritmetica al que se puede demostrar que pertenece $L$?
 
+El lenguaje es $L = \{p : \text{dom}(\phi_p) \in R\}$.
 
+Eso es equivalente a: $\{p : \exists q \forall x, M_q(x)\downarrow \land L(M_q) = \text{dom}(\phi_p)\}$, es decir, existe una maquina $M_q$ que,
+para cualquier $x$ siempre para y su lenguaje es equivalente al dominio de $\phi_p$. Esto se deduce directamente de la proposicion $\text{dom}(\phi_p) \in R$.
+
+Si la maquina $M_q$ siempre para entonces sabemos que para cualquier entrada hay un paso $t$ finito en el que para, por lo tanto, extendemos el conjunto a:
+$\{p : \exists q \forall x, (\exists t T(q,x,t)) \land L(M_q) = \text{dom}(\phi_p)\}$ (a partir de ahora me refiero a la afirmacion "La maquina $q$ para
+con el input $x$ en $t$ pasos, $M_q(x)\downarrow \text{ in t steps}$, como $T(q,x,t)$).
+
+Ahora bien, que implica $L(M_q) = \text{dom}(\phi_p)$? Una palabra esta en el lenguaje de una maquina cuando la maquina para y acepta, y como ya hemos
+estipulado en la condicion anterior que $M_q$ siempre para, entonces podemos decir que $x \in L(M_q) \iff M_q(x) \text{ acepta}$. A partir de ahora
+me referire al predicado "La maquina $M_q$ acepta la entrada $x$ en a pasos" como $A(q,x,a)$. Por otro lado, una palabra esta en el dominio de $\phi_p$ cuando
+la maquina $p$ para con esa entrada. Por lo tanto, $L(M_q) = \text{dom}(\phi_p) \iff \exists a A(q,x,a) \iff \exists s T(p,x,s)$.
+
+Por lo tanto, reescribimos: $L = \{p : \exists q \forall x, (\exists t T(q,x,t)) \land \exists a A(q,x,a) \iff \exists s T(p,x,s)\}$ y se sigue:
+
+Separando la doble implicacion en dos implicaciones simples:
+
+$$\{p : \exists q \forall x, (\exists t T(q,x,t)) \land (\exists a A(q,x,a)) \implies (\exists s T(p,x,s)) \land (\neg \exists b A(q,x,b)) \implies (\neg \exists r T(p,x,r))\}$$
+
+Reescribiendo las negaciones:
+
+$$\{p : \exists q \forall x, (\exists t T(q,x,t)) \land (\exists a A(q,x,a)) \implies (\exists s T(p,x,s)) \land (\forall b \neg A(q,x)) \implies (\forall r \neg T(p,x,r))\}$$
+
+Por reglas de la forma prenexa podemos sacar los cuantificadores de las implicaciones:
+
+$$\{p : \exists q \forall x, (\exists t T(q,x,t)) \land (\forall a \exists s A(q,x,a) \implies T(p,x,s)) \land (\exists b \forall r \neg A(q,x,b) \implies \neg T(p,x,r))\}$$
+
+De nuevo por reglas de la forma prenexa podemos poner todos los cuantificadores delante, ya que todas las variables son distintas:
+
+$$\{p : \exists q \forall x \forall a \forall r \exists t \exists b \exists s, T(q,x,t) \land A(q,x,a) \implies T(p,x,s) \land \neg A(q,x,b) \implies \neg T(p,x,r)\}$$
+
+Y podemos agrupar los cuantificadores iguales:
+
+$$\{p : \exists q \forall \langle x,a,r \rangle \exists \langle t,b,s \rangle | T(q,x,t) \land A(q,x,a) \implies T(p,x,s) \land \neg A(q,x,b) \implies \neg T(p,x,r)\}$$
+
+Por lo tanto, al tener 3 cuantificadores alternados en forma prenexa y empezar con un $\exists$, la formula recursiva de la jerarquia aritmetica clasifica el lenguaje
+$L$ como $L \in \Sigma_3$.
