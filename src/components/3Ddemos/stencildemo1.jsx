@@ -112,7 +112,7 @@ export default function StencilDemo01() {
     let yaw = 0.7, pitch = 0.5, distance = 6;
     const viewMat = mat4.create();
     const projectionMat = mat4.create();
-    mat4.perspective(projectionMat, Math.PI / 4, canvas.width / canvas.height, 0.1, 100);
+    mat4.perspective(projectionMat, Math.PI / 4, canvas.width / canvas.height, 0.001, 100);
     gl.useProgram(program);
     const viewLoc01 = gl.getUniformLocation(program, "view");
     const modelLoc01 = gl.getUniformLocation(program, "model");
@@ -191,7 +191,7 @@ export default function StencilDemo01() {
             1,
             0xFF,
         );
-        gl.stencilMask(0xFF);
+        gl.stencilMask(0x00);
         gl.disable(gl.DEPTH_TEST);
         gl.useProgram(programOutline);
         mat4.scale(modelMat, modelMat, [1.2, 1.2, 1.2]);

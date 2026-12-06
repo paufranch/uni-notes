@@ -245,6 +245,7 @@ article.card {
   display: grid;
   grid-template-columns: minmax(16rem, 0.8fr) 1.2fr;
   height: var(--shader-height);
+  min-height: 0;
 }
 
 .shader-window_toolbar {
@@ -276,9 +277,18 @@ article.card {
   cursor: grab;
 }
 
+.shader-window_viewport {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .shader-code-panel {
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   border-right: 1px solid var(--sl-color-gray-5);
   background: var(--sl-color-black);
 }
@@ -286,7 +296,9 @@ article.card {
 .shader-code-tabs {
   display: flex;
   align-items: stretch;
+  flex: 0 0 2.5rem;
   height: 2.5rem;
+  background: var(--sl-color-gray-6);
 }
 
 .shader-code-tabs button {
@@ -295,7 +307,7 @@ article.card {
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: var(--sl-color-gray-6);
   color: var(--sl-color-gray-2);
   cursor: pointer;
 }
@@ -307,11 +319,13 @@ article.card {
 }
 
 .shader-code {
-  height: calc(100% - 2.5rem);
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 1rem;
   overflow: auto;
-  background: transparent;
+  background: var(--sl-color-gray-6);
   color: var(--sl-color-gray-2);
   font-size: 0.85rem;
   line-height: 1.5;
@@ -391,7 +405,7 @@ article.card {
 }
 
 @media (max-width: 50rem) {
-  .shader-window__body {
+  .shader-window_body {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(12rem, 0.8fr) 1.2fr;
     height: auto;

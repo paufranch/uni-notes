@@ -4,13 +4,202 @@ description: Guia sobre el Stencil Buffer
 tableOfContents: false
 ---
 
+#### ¿Que es el stencil buffer?
+
+Al igual que el **depth buffer** y el **color buffer**, el **stencil buffer** almacena un valor entero por cada pixel de la pantalla,
+habitualmente de 8 bits, por lo que permite almacenar un valor entre `0` y `255` por pixel.
+
+Suele utilizarse como una **mascara dinamica** sobre la que se ejecutan pruebas logicas para descartar o permitir el renderizado de
+fragmentos.
+
+#### Configuracion inicial
+
+- Solicitar una ventana OpenGL con stencil buffer **(QT)**
+```text
+QOpenGLformat f;
+f.setStencil(true);
+QOpenGLformat::setDefaultFormat(f);
+```
+- Solicitar una ventana OpenGL con stencil buffer **(WebGL)**
+```text
+const gl = canvas?.getContext("webgl2", {stencil: true});
+```
+- Obtener el numero de bits del buffer **(QT)**
+```text
+glGetIntegerv(GL_STENCIL_BITS, &nbits);
+```
+- Obtener el numero de bits del buffer **(WebGL)**
+```text
+gl.getParameter(gl.STENCIL_BITS);
+```
+- Borrar stencil buffer **(QT)**
+```text
+glClearStencil(0);
+glClear(GL_STENCIL_BUFFER_BIT);
+```
+- Borrar stencil buffer **(WebGL)**
+```text
+gl.clear(gl.STENCIL_BUFFER_BIT);
+```
+
+#### Funciones de control
+
+A. `glStencilMask(GLuint mask)` - Control de escritura
+
+Define una **mascara de bits** que determina que bits de cada pixel del bufer se pueden modificar
+para escritura (es similar a `glDepthMask`). Por ejemplo:
+- `glStencilMask(0xFF)` permite escribir en los 8 bits
+- `glStencilMask(0x00)` desactiva la escritura en el bufer por completo
+- `glStencilMask(0x0F)` activa solo los 4 bits de menor peso
+
+B. `glStencilFunc(GLenum func, GLint ref, GLuint mask)` - Condicion de lectura
+
+Define **cuando pasa un fragmento** la prueba de stencil comparando un valor de referencia (`ref`) con el
+valor actual almacenado en el bufer.
+
+- `func` Funcion de comparacion, los tipos permitidos son: (`GL_NEVER`, `GL_LESS`, `GL_LEQUAL`, `GL_GREATER`,
+ `GL_GEQUAL`, `GL_EQUAL`, `GL_NOTEQUAL`, `GL_ALWAYS`)
+- `ref` El valor de referencia con el que se compara
+- `mask` Mascara AND aplicada tanto a `ref` como al valor del bufer antes de comparar, por si hay bits
+que no se utilizan y puedan molestar (habitualmente se pone `0xFF`)
+
+**Ejemplo:** `glStencilFunc(GL_EQUAL, 1, 0xFF)` significa: "Dibujar el fragmento solo si el valor actual
+en el stencil buffer en ese pixel es igual a 1".
+
+C. `glStencilOp(GLenum sfail, GLenum dpfail, GLenum dppass)` - Actualizacion del bufer
+
+Define **como se modifica** el valor del stencil buffer dependiendo del resultado combinado del Stencil test
+y del Depth Test:
+
+- `sfail` Accion si **falla** el Stencil Test
+- `dpfail` Accion si **pasa** el Stencil Test, pero **falla** el Depth Test
+- `dppass` Accion si **pasan ambos** (Stencil Test y Depth Test)
+
+El pipeline de OpenGL sigue el siguiente diagrama de flujo:
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="45%" height="auto" color="var(--sl-color-text)" style={{ display: "block", margin: "0 auto" }}>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+    </marker>
+  </defs>
+
+  <style> {`
+    .box { fill: none; stroke: currentColor; stroke-width: 3; }
+    .line { fill: none; stroke: currentColor; stroke-width: 1.5; marker-end: url(#arrow); }
+    .label { font-family: sans-serif; font-size: 22px; fill: currentColor; text-anchor: middle; }
+    .title { font-family: sans-serif; font-size: 22px; font-weight: bold; fill: currentColor; text-anchor: middle; }
+    .edge-label { font-family: sans-serif; font-size: 20px; fill: currentColor; }
+  `}</style>
+  <rect x="130" y="50" width="110" height="65" class="box" />
+  <text x="185" y="90" class="title">FS</text>
+  <path d="M 185 115 L 185 190" class="line" />
+  <text x="198" y="160" class="edge-label">fragment</text>
+  <polygon points="185,190 275,240 185,290 95,240" class="box" />
+  <text x="185" y="232" class="label">Stencil</text>
+  <text x="185" y="258" class="label">test</text>
+  <path d="M 275 240 L 340 240" class="line" />
+  <text x="292" y="230" class="edge-label">fail</text>
+  <path d="M 185 290 L 185 355" class="line" />
+  <text x="195" y="330" class="edge-label">pass</text>
+  <polygon points="185,355 275,405 185,455 95,405" class="box" />
+  <text x="185" y="397" class="label">Depth</text>
+  <text x="185" y="423" class="label">test</text>
+  <path d="M 275 405 L 340 405" class="line" />
+  <text x="290" y="395" class="edge-label">fail</text>
+  <path d="M 185 455 L 185 495" class="line" />
+  <text x="196" y="475" class="edge-label">pass</text>
+</svg>
+
+Las acciones posibles para cada parametro son:
+
+| Constante OpenGL | Efecto en el Stencil Buffer |
+|------------------|-----------------------------|
+| `GL_KEEP`        | Mantiene el valor actual sin cambios. |
+| `GL_ZERO`        | Establece el valor a `0`.   |
+| `GL_REPLACE`     | Reemplaza el valor por el `ref` definido en `glStencilFunc`. |
+| `GL_INC`/`GL_DECR` | Incrementa o decrementa el valor en 1 (limitado a `[0,255]`). |
+| `GL_INCR_WRAP`/`GL_DECR_WRAP` | Incrementa o decrementa en 1, dando la vuelta si desborda. |
+| `GL_INVERT`      | Invierte los bits del valor actual (NOT bit a bit). |
+
+#### `Ejemplo 01`: Cubo con outline
+
+Para este efecto necesitamos un cubo, un `vertex shader` que hace las funciones basicas,
+y dos `fragment shaders`: uno que pinta el cubo simplemente, y otro que lo pinta con el
+color del borde.
+
+Primero, habilitamos tanto el `STENCIL_TEST` como el `DEPTH_TEST`:
+
+```text
+glEnable(GL_STENCIL_TEST);
+glEnable(GL_DEPTH_TEST);
+```
+
+Recordemos limpiar los bufers al inicio de cada frame:
+
+```text
+glClearDepth(0);
+glClearColor(0); // Esto puede cambiarse dependiendo del color de fondo deseado
+glClearStencil(0);
+glClear(GL_STENCIL_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+```
+
+Para la **primera pasada**, dibujamos los objetos de forma normal pero escribiendo en el stencil buffer:
+
+```text
+glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE); // Si pasa todos los tests, escribe el valor 'ref' en el bufer
+glStencilFunc(GL_ALWAYS, 1, 0xFF); // Todos los fragmentos dibujados pasan
+glStencilMask(0xFF); // Habilitar escritura para todos los bits
+dibujarCubo(); // Dibujar el cubo normalmente
+```
+
+Para la **segunda pasada**, dibujamos el mismo cubo escalado ligeramente, sin escribir en el stencil, sin depth test,
+y solo se dibujan los fragmentos que no estaban escritos por el cubo anterior en el stencil buffer.
+
+```text
+glStencilFunc(GL_NOTEQUAL, 1, 0xFF); // Solo dibujamos los fragmentos que en stencil bufer no tengan un 1
+glStencilMask(0x00); // No modificamos el stencil buffer
+glDisable(GL_DEPTH_TEST); // Deshabilitamos el depth test, no queremos que el outline aparezca por encima
+modelMatrix.Scale(1.5f); // Escalamos el cubo para que sobresalga
+outlineShader.bind(); // Utilizamos el fragment shader que pinta el color del outline
+
+// Alternativamente podriamos solo cambiar el color de salida del fragment shader anterior
+
+dibujarCubo(); // Dibujar el cubo normalmente
+```
+<br />
+**RESULTADO:**
+
 import GraphicsWidget from "../../../components/GraphicsWidget.jsx";
 import StencilDemo01 from "../../../components/3Ddemos/stencildemo1.jsx";
 
 <GraphicsWidget
     title="INTERACTIVE 3D WIDGET"
     hint="↔ Arrastra para rotar"
-    code=""
+    code={`
+    void paintGL()
+    {
+        glEnable(GL_STENCIL_TEST);
+        glEnable(GL_DEPTH_TEST);
+        
+        glClearStencil(0);
+        glClearColor(0);
+        glClearDepth(0);
+        glClear(GL_STENCIL_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+        glStencilFunc(GL_ALWAYS, 1, 0xFF);
+        glStencilMask(0xFF);
+        dibujarCubo();
+
+        glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+        glStencilMask(0x00);
+        glDisable(GL_DEPTH_TEST);
+        modelMatrix.Scale(1.5f);
+        outlineShader.bind();
+        dibujarCubo();
+    }
+    `}
 >
     <StencilDemo01 client:visible />
 </GraphicsWidget>
