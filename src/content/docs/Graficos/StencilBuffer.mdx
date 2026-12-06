@@ -174,7 +174,7 @@ import GraphicsWidget from "../../../components/GraphicsWidget.jsx";
 import StencilDemo01 from "../../../components/3Ddemos/stencildemo1.jsx";
 
 <GraphicsWidget
-    title="INTERACTIVE 3D WIDGET"
+    title="BASIC OUTLINE"
     hint="↔ Arrastra para rotar"
     code={`
     void paintGL()
@@ -204,12 +204,137 @@ import StencilDemo01 from "../../../components/3Ddemos/stencildemo1.jsx";
     <StencilDemo01 client:visible />
 </GraphicsWidget>
 
+#### `Ejemplo 02`: Portal
+
+Para crear un portal usando el stencil buffer necesitamos almenos tres mallas: el marco del portal, y las dos escenas a ambos lados del portal.
+Ademas, tambien es necesario definir un plano en la abertura del portal que utilizaremos para definir su mascara. Usaremos un unico `vertex shader`
+con las funciones basicas y un `fragment shader` que permita cambiar el color de dibujado con un `uniform vec3 color`.
+
+Primero, habilitamos solo el `DEPTH_TEST`:
+
+```text
+glEnable(GL_DEPTH_TEST);
+```
+
+Recordemos limpiar todos los bufers al inicio del frame:
+
+```text
+glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+```
+
+Para la primera pasada, deshabilitaremos el `STENCIL_TEST` si estuviera activo, y dibujamos
+la escena de nuestro lado del portal:
+
+```text
+glDisable(GL_STENCIL_TEST);
+dibujarSuelo();
+```
+
+Para la siguiente pasada, habilitamos el `STENCIL_TEST` y deshabilitamos dibujar en el bufer de color
+para renderizar la apertura del portal unicamente en el stencil buffer. Configuraremos el stencil para
+que siempre escriba 1. De este modo, conseguimos que el stencil buffer tenga a 1 todos los fragmentos
+de la apertura del portal y a 0 todo lo demas.
+
+```text
+glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+// No hace falta escribir la apertura en el depth buffer, eso taparia la escena detras del portal
+glDepthMask(GL_FALSE);
+glStencilFunc(GL_ALWAYS, 1, 0xFF); // 1 en todos los fragmentos de la apertura
+glStencilMask(0xFF) // Habilita la escritura en el stencil
+
+// Cambio el color en el fragment shader
+glUniform3f(getUniformLocation(program, "color"), Color.WHITE);
+dibujarApertura();
+```
+
+Ahora dibujamos la escena de detras del portal, la que se vera unicamente a traves de este. Para ello
+volveremos a habilitar la escritura en el color buffer, y limpiamos el depth buffer para que la nueva
+escena se dibuje como si no huviera nada dibujado todavia. Como ya tenemos los fragmentos escritos en
+el stencil buffer, usaremos `glStencilFunc(GL_EQUAL, 1, 0xFF)` para escribir los fragmentos nuevos solo
+donde el stencil buffer tenga un `1`, es decir, en la apertura del portal. Para reflejar el cambio de
+escena al otro lado del portal, dibujare el mismo suelo pero con un color distinto.
+
+```text
+// Limpiamos el bufer de profundidad anterior
+glDepthMask(true);
+glClear(GL_DEPTH_BUFFER_BIT);
+glEnable(GL_DEPTH_TEST);
+glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+glDepthMask(GL_FALSE); // Impedimos la escritura en el depth buffer para que no tape el marco del portal
+
+glDepthFunc(GL_EQUAL, 1, 0xFF);
+glStencilMask(0x00) // Ya no hace falta escribir nada mas en el stencil
+
+// Cambio el color en el fragment shader
+glUniform3f(getUniformLocation(program, "color"), Color.PINK);
+dibujarSuelo();
+```
+
+Por ultimo, reestablecemos todo y dibujamos el marco del portal de forma normal.
+
+```text
+glDepthMask(true);
+glStencilMask(0xFF);
+glDisable(GL_STENCIL_TEST);
+
+glUniform3f(getUniformLocation(program, "color"), Color.WHITE);
+dibujarMarco();
+```
+
+**RESULTADO:**
+
 import StencilDemo02 from "../../../components/3Ddemos/stencildemo2.jsx";
 
 <GraphicsWidget
-    title="INTERACTIVE 3D WIDGET"
+    title="BASIC PORTAL"
     hint="↔ Arrastra para rotar"
     code=""
 >
     <StencilDemo02 client:visible />
+</GraphicsWidget>
+
+#### `Ejemplo 03`: Luces volumetricas
+
+Esta tecnica consiste en renderizar volumenes que simulen como la luz corta a traves de objetos para dibujar la iluminacion / sombras
+de los objetos que quedan detras. Como extra, estos volumenes pueden renderizarse con un shader especial que simule la luz
+interactuando con las particulas del aire. Para lograr este efecto, se necesita una escena cualquiera y los volumenes de luz,
+en mi caso, me he descargado el pasillo de la Mansion Spencer de Resident Evil 5, y utilizo el efecto para simular la luz
+que entra a traves de las enormes ventanas. El `vertex shader` hace las tareas basicas, y el `fragment shader` tendra un modo
+para renderizar los volumenes de luz, que simplemente devolvera `color = vec4(0.98, 0.839, 0.647, 0.1)` para una luz tenue y calida;
+un modo para renderizar la escena solo con luz de ambiente y otro modo para renderizar la escena con iluminacion difusa.
+
+Primero que nada borramos todos los bufers y dibujamos la escena con `glDepthMask(GL_TRUE)`, con el modo volumen de luz
+desactivado en el `fragment shader` y solo con iluminacion ambiental.
+
+Para la siguiente pasada, dibujaremos solo los volumenes de luz en el stencil buffer, por lo tanto,
+deberemos habilitar el stencil test con escritura, y desactivar el `color mask` y el `depth mask`, ademas de escribir por ambas
+caras desactivando `CULL_FACE`. Como que la camara podria atravesar los volumenes de luz, utilizamos la tecnica conocida como
+[Carmack's Reverse / Z-Fail](https://en.wikipedia.org/wiki/Shadow_volume)
+
+- **Carmack's Reverse**: Si un pixel del suelo esta *fuera* del volumen, tanto la cara frontal como la trasera del volumen
+quedan delante o detras de el, asi que `glStencilOpSeparate(GL_BACK, GL_KEEP, GL_INCR_WRAP, GL_KEEP);` y `glStencilOpSeparate(GL_FRONT, GL_KEEP, GL_DECR_WRAP, GL_KEEP);`
+dan `+1 - 1 = 0`, sin embargo, si el pixel esta dentro del volumen, la cara trasera falla el depth test (`+1`) y la frontal pasa (`+0`),
+dejando el stencil a `1`.
+
+Para la tercera pasada, dibujaremos de nuevo toda la escena, esta vez con iluminacion difusa, recuperando la `color mask` y el `CULL_FACE`, esta vez deshabilitando
+el `stencil mask` para impedir la escritura en el stencil y con la funcion `glStencilFunc(GL_NOTEQUAL, 0, 0xFF)` para que solo se dibuje donde
+el stencil buffer tenga un 1.
+
+Finalmente, dibujamos los volumenes de luz volviendo a activar ese modo de dibujado en el `fragment shader`, pero esta vez
+si que apareceran en el bufer de color y no en el stencil buffer solamente. Primero limpiamos el stencil buffer
+poniendolo todo a `0`, luego, definimos `glStencilFunc(GL_NOTEQUAL, 1, 0xFF)` con escritura total en el stencil mask y
+`glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE)`. Esto hara que a medida que vayamos pintando los diferentes volumenes de luz,
+el color no se sobreponga cuando un volumen queda por delante de otro, ya que solo se va pintando en los fragmentos que no
+han sido ocupados previamente por otro volumen de luz, sin tener que desactivar el `depth test` que evitaria que los
+volumenes transparenten. Tambien desactivamos la `depth mask` para que los volumenes de luz no escriban en el depth buffer,
+y dibujamos unicamente las caras delanteras de los prismas.
+
+import SpencerMansion from "../../../components/3Ddemos/stencildemo3.jsx";
+
+<GraphicsWidget
+    title="RE:5 SPENCER MANSION"
+    hint="Arrastra para rotar · rueda para zoom"
+    code=""
+>
+    <SpencerMansion client:visible />
 </GraphicsWidget>

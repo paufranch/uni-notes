@@ -17,11 +17,15 @@ void main() {
 const fragmentSrc = `#version 300 es
 precision mediump float;
 uniform vec3 uColor;
+uniform bool useLight;
 in vec3 vNormalView;
 out vec4 color;
 void main() {
   float light = max(normalize(vNormalView).z, 0.0);
-  color = vec4(uColor, 1.0);
+  if(useLight)
+    color = vec4(uColor * light + vec3(0.5), 1.0);
+  else
+    color = vec4(uColor, 1.0);
 }`;
 
 const createMesh = () => ({ vertices: [], normals: [], indices: [] });
@@ -192,6 +196,8 @@ export default function StencilDemo02() {
         const modelMat = mat4.create();
         mat4.lookAt(viewMat, eye, [0,0,0], [0,1,0]);
         gl.uniform3f(gl.getUniformLocation(program, "uColor"), 1.0, 1.0, 1.0);
+        // enable light
+        gl.uniform1i(gl.getUniformLocation(program, "useLight"), 1.0);
         gl.uniformMatrix4fv(viewLoc01, false, viewMat);
         gl.uniformMatrix4fv(modelLoc01, false, modelMat);
 
@@ -203,7 +209,6 @@ export default function StencilDemo02() {
         // Pass 1. draw the aperture onto the stencil buffer
         gl.colorMask(false,false,false,false); // Disable writing color, only stencil
         gl.depthMask(false);
-        gl.disable(gl.DEPTH_TEST);
         gl.stencilFunc(
             gl.ALWAYS,
             1,
@@ -214,9 +219,10 @@ export default function StencilDemo02() {
         gl.drawElements(gl.TRIANGLES, aperture.indexCount, gl.UNSIGNED_SHORT, 0);
 
         // Pass 2. draw the alternate scene
+        gl.depthMask(true);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.DEPTH_TEST);
         gl.colorMask(true, true, true, true);
-        gl.depthFunc(gl.LEQUAL);
         gl.depthMask(false);
         gl.stencilFunc(
             gl.EQUAL,
@@ -224,6 +230,8 @@ export default function StencilDemo02() {
             0xFF,
         )
         gl.stencilMask(0x00);
+        // disable light and change color
+        gl.uniform1i(gl.getUniformLocation(program, "useLight"), 0.0);
         gl.uniform3f(gl.getUniformLocation(program, "uColor"), 0.9, 0.62, 0.72);
         gl.bindVertexArray(floor.vao);
         gl.drawElements(gl.TRIANGLES, floor.indexCount, gl.UNSIGNED_SHORT, 0);
@@ -234,6 +242,7 @@ export default function StencilDemo02() {
         gl.disable(gl.STENCIL_TEST);
 
         // Pass 3. draw portal border
+        gl.uniform1i(gl.getUniformLocation(program, "useLight"), 1.0); // enable light
         gl.uniform3f(gl.getUniformLocation(program, "uColor"), 1, 1, 1);
         gl.bindVertexArray(portal.vao);
         gl.drawElements(gl.TRIANGLES, portal.indexCount, gl.UNSIGNED_SHORT, 0);

@@ -1,0 +1,114 @@
+# 3ds Max Wavefront OBJ Exporter v0.97b - (c)2007 guruware
+# File Created: 05.11.2021 15:12:15
+
+newmtl stage_s706_scr_scr01_g_alfa01_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-alfa01_bm.png
+	map_Kd g-alfa01_bm.png
+	map_Ks g-alfa01_mm.png
+	map_d g-alfa01_alpha.png
+
+newmtl stage_s706_scr_scr01_g_madorouka01_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-madorouka01_bm.png
+	map_Kd g-madorouka01_bm.png
+	map_Ks g-madorouka01_mm.png
+	map_d g-madorouka01_alpha.png
+
+newmtl stage_s706_scr_scr01_g_yukarouka01_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-yukarouka01_bm.png
+	map_Kd g-yukarouka01_bm.png
+	map_Ks g-yukarouka01_mm.png
+	map_bump g-yukarouka01_nm.png
+	bump g-yukarouka01_nm.png
+
+newmtl stage_s706_scr_scr01_g_kaberouka01_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-kaberouka01_bm.png
+	map_Kd g-kaberouka01_bm.png
+	map_Ks g-kaberouka01_mm.png
+	map_bump g-kaberouka01_nm.png
+	bump g-kaberouka01_nm.png
+
+newmtl stage_s706_scr_scr01_g_kaberouka02_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-kaberouka02_bm.png
+	map_Kd g-kaberouka02_bm.png
+	map_Ks g-kaberouka02_mm.png
+	map_bump g-kaberouka02_nm.png
+	bump g-kaberouka02_nm.png
+
+newmtl stage_s706_scr_scr01_g_door01_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-door01_bm.png
+	map_Kd g-door01_bm.png
+	map_Ks g-door01_mm.png
+
+newmtl stage_s706_scr_scr01_g_kaberouka03_BM
+	Ns 10.0000
+	Ni 1.5000
+	d 1.0000
+	Tr 0.0000
+	Tf 1.0000 1.0000 1.0000 
+	illum 2
+	Ka 0.5880 0.5880 0.5880
+	Kd 0.5880 0.5880 0.5880
+	Ks 0.0000 0.0000 0.0000
+	Ke 0.0000 0.0000 0.0000
+	map_Ka g-kaberouka03_bm.png
+	map_Kd g-kaberouka03_bm.png
